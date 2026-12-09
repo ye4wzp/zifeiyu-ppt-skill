@@ -38,3 +38,15 @@ test('ready status turns gaps into errors', () => {
   assert.match(r.stdout, /ERROR .*unknown role "nonsense"/);
   assert.match(r.stdout, /ERROR .*class "zz-undefined"/);
 });
+
+test('metaClasses and palettes must exist in style.css', () => {
+  const dir = scratch((m) => {
+    m.layouts['swiss/process'].role = 'process';
+    m.metaClasses = ['zz-meta'];
+    m.palettes = { base: '默认', ghost: '不存在' };
+  });
+  const r = run(dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /metaClasses lists "zz-meta"/);
+  assert.match(r.stdout, /palette "ghost" is listed/);
+});

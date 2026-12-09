@@ -38,3 +38,19 @@ test('refresh re-copies runtime but keeps the deck', () => {
   assert.notEqual(readFileSync(join(dir, 'assets/enhance.js'), 'utf8'), '// stale');
   assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), before);
 });
+
+test('--palette writes data-palette and rejects unknown palettes', () => {
+  const base = mkdtempSync(join(tmpdir(), 'nd-'));
+  execFileSync('node', ['scripts/new-deck.mjs', join(base, 'd'), '--style', 'magazine', '--palette', 'harbor']);
+  assert.match(readFileSync(join(base, 'd/index.html'), 'utf8'), /<html lang="zh-CN" data-palette="harbor">/);
+  const bad = spawnSync('node', ['scripts/new-deck.mjs', join(base, 'e'), '--style', 'magazine', '--palette', 'nope'], { encoding: 'utf8' });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /unknown palette "nope".*harbor/);
+});
+
+test('runtime chrome stays identical in base.css and legacy/base.css', () => {
+  // runtime.js is shared by style and legacy decks; its CSS must not drift apart
+  const chrome = (f) => readFileSync(f, 'utf8').match(/^body\.present \{[\s\S]*?(?=^\/\* speaker notes)/m)?.[0];
+  assert.ok(chrome('assets/base.css'));
+  assert.equal(chrome('assets/legacy/base.css'), chrome('assets/base.css'));
+});

@@ -17,9 +17,11 @@ export function deckIndex(deckArg) {
 // Opens the deck in flat mode and returns a per-slide spec of every
 // exportable element (shapes, images, text) in DOM order, plus a
 // document-level summary (stylesheets, <style> tags) for hygiene rules.
-export async function measureDeck(indexPath) {
+// scale only sets the pixel density of export-time snapshots; geometry is
+// measured in CSS px either way.
+export async function measureDeck(indexPath, { scale = 1 } = {}) {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, deviceScaleFactor: scale });
   await page.goto('file://' + indexPath + '?flat=1');
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);

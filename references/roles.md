@@ -69,6 +69,7 @@
 | `data-chart` | 文字槽位 | 原生图表模式下由图表取代的文字（条形标签、数值） | — |
 | `data-raster` | shape | 浏览器里画得出、PowerPoint 画不出的装饰（渐变等）导出时单独截图嵌入 | 只用于装饰；文字永远原生 |
 | `data-media="toggle\|track\|progress\|clock"` | 媒体控件 | 点击播放 / 进度条轨道 / 进度条 / 时间读数 | — |
+| `data-step="N"` | 正文块（作者按内容添加，不在骨架里） | 演示时按 → 逐组点亮，同号同时出现 | 只在演示模式生效，导出与渲染全部可见 |
 | `--tip: <px>` | `data-shape="chevron\|pentagon"` | 箭头尖深度 | R16：必须等于短边的一半（PowerPoint 的画法） |
 | 行内 `rotate: <deg>` | shape / img / 文字 | 倾斜摆放（PPTX 原生旋转） | R6 放行；R3 / R9 按旋转后的外框计算 |
 

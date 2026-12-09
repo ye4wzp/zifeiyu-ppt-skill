@@ -34,7 +34,7 @@
   };
 
   const animate = (slide) => {
-    if (slide.dataset.animated) return;
+    if (slide.dataset.animated || document.body.classList.contains('is-static')) return; // B = static
     slide.dataset.animated = '1';
 
     const title = slide.querySelector('.sl-title, .l01-title, .l03-title, .l04-text, .l13-title');

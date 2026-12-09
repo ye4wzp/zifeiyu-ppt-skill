@@ -53,7 +53,8 @@ const alpha2transparency = (a, opacity = 1) => {
   return eff >= 1 ? undefined : Math.round((1 - eff) * 100);
 };
 
-const { browser, page, slides } = await measureDeck(index);
+// 2x snapshots: baked crops fill a full-screen PPTX slide without blur
+const { browser, page, slides } = await measureDeck(index, { scale: 2 });
 
 // Bake what PPTX cannot reproduce into isolated browser screenshots:
 // cover crops (pptxgenjs cover anchor differs from CSS center-crop),

@@ -14,13 +14,13 @@
 
 The one-line difference from similar projects: beautiful HTML decks usually can't become editable `.pptx` files, and generic HTML→PPTX translators are too fragile. This skill achieves both through **independent style packages + measurement-driven mapping**: every slide declares a registered `data-layout` and `data-role`, and the exporter measures actual rendered geometry in Chromium to emit deterministic `pptxgenjs` calls (1280×720 px → 960×540 pt) that are regression-tested against golden baselines.
 
-## Style Library (All 12 `ready` styles · 207 registered layouts)
+## Style Library (All 12 `ready` styles · 213 registered layouts)
 
 All **12 styles (A–L across 5 groups)** specified in the [style library spec](docs/superpowers/specs/2026-10-08-style-library-design.md) are shipped and verified `ready`, each with its own independent layout geometry and typography. Browse, filter, and compare all styles side by side in the interactive gallery at [docs/styles/index.html](docs/styles/index.html):
 
 | Style | ID | Group | Layouts | Visual DNA | Best For |
 |---|---|---|---|---|---|
-| **A Magazine** | `magazine` | Editorial | 18 | Warm paper, Source Han Serif display, Playfair italic figures, single lemon-yellow accent | Talks, promos, culture |
+| **A Magazine** | `magazine` | Editorial | 24 | Warm paper, Source Han Serif display, Playfair italic figures, single highlight; 6 photo-free typographic layouts, 5 palettes, ink-cloud atmosphere on hero pages when presenting | Talks, promos, culture |
 | **B Swiss** | `swiss` | Rational | 17 | Ultra-thin sans giant figures, Klein blue accent, strict grid blocks, light/blue/ink states | Data, launches, tech |
 | **C Keynote** | `keynote` | Stage | 18 | Near-black ground, full-bleed dim photos, centered giant type, warm amber accent, dark rounded cards | Pitches, keynotes, big screens |
 | **D Broadsheet** | `broadsheet` | Editorial | 17 | Warm newsprint, double-rule masthead, vertical column dividers, heavy serif heads, crimson rubrics | Executive reports, dense briefs |
@@ -39,7 +39,7 @@ All **12 styles (A–L across 5 groups)** specified in the [style library spec](
 
 - **Style packages × 20 semantic roles** — 12 mandatory core roles (`cover`, `agenda`, `section`, `statement`, `kpi`, `compare`, `points`, `process`, `timeline`, `image`, `image-text`, `closing`) plus 8 specialized roles (`bars`, `table`, `gallery`, `cycle`, `matrix`, `system`, `video`, `audio`). Validators, exporters, and animations read role/data declarations instead of style-specific class names.
 - **Four-format delivery chain** — HTML presentation → editable PPTX (`--native-charts` for native bar charts, experimental `--embed-fonts`) → vector PDF → per-slide PNG, with HTML as the single source of truth.
-- **Three machine quality gates** — Playwright validator **R1–R16** (layout registry, class whitelist, overflow with graduated fix hints, 16px font floor, text collision, sourced data & bar proportionality, contrast floor, media contracts, rhythm, PPTX export fidelity); `check-style` for style package integrity; `check-pptx` OOXML artifact verification; plus golden pixel regression (`npm run regress`).
+- **Three machine quality gates** — Playwright validator **R1–R16** (layout registry, class whitelist, overflow with graduated fix hints, 16px font floor (12px for registered meta text), text collision, sourced data & bar proportionality, contrast floor, media contracts, rhythm, PPTX export fidelity); `check-style` for style package integrity; `check-pptx` OOXML artifact verification; plus golden pixel regression (`npm run regress`).
 - **Deterministic font subsets** — Source Han Sans VF, Source Han Serif (Light–Heavy), LXGW WenKai, Inter, Playfair Display, and JetBrains Mono are sliced to each deck's exact glyphs as `.woff2` files that travel with the deck (`file://` ready).
 - **Video & audio as first-class citizens** — `<video>` / `<audio>` are measured, validated, animated, and embedded natively into PPTX (with poster-locked frames for PDF and PNG renders).
 - **Interactive style gallery** — [docs/styles/index.html](docs/styles/index.html) supports group/occasion filtering, one-click command copy, multi-slide golden lightbox previews, and cross-style same-role comparison.
@@ -79,7 +79,7 @@ node scripts/sync-skill.mjs [--check]                   # sync/verify ~/.claude/
 npm test && npm run regress                             # unit tests + golden pixel regression
 ```
 
-Presentation keys: arrows to navigate · `F` fullscreen · `S` presenter console.
+Presentation keys: arrows to navigate (stepping through `data-step` reveals first) · `Esc` overview · `B` freeze atmosphere & motion · `F` fullscreen · `S` presenter console.
 
 ## Known Limits
 
