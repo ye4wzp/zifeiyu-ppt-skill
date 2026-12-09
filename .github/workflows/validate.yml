@@ -21,11 +21,28 @@ jobs:
       - name: Style package self-check
         run: |
           for s in styles/*/; do node scripts/check-style.mjs "$s"; done
-      - name: Validate golden decks (R1-R16 machine gate)
+      - name: Validate golden decks (R1-R16 machine gate; R15b rhythm debt may only shrink)
         run: |
-          node scripts/validate.mjs examples/showcase
-          node scripts/validate.mjs examples/media
-          for g in styles/*/golden; do node scripts/validate.mjs "$g"; done
+          for g in examples/showcase examples/media styles/*/golden; do
+            out=$(node scripts/validate.mjs "$g")
+            echo "$out"
+            n=$(grep -c 'consecutive' <<<"$out" || true)
+            max=$(node -p "require('./baselines/r15-debt.json')['$g'] ?? 0")
+            if [ "$n" -gt "$max" ]; then
+              echo "::error::$g has $n R15b rhythm warnings but baselines/r15-debt.json allows $max — break the light/dark run (is-dark / full-bleed page) instead of raising the debt"
+              exit 1
+            fi
+          done
+      - name: Validate magazine golden under every palette (contrast per palette)
+        run: |
+          for p in $(node -p "Object.keys(require('./styles/magazine/manifest.json').palettes).join(' ')"); do
+            d="$(mktemp -d)/deck"
+            cp -R styles/magazine/golden "$d"
+            sed -i "s/<html lang=\"zh-CN\">/<html lang=\"zh-CN\" data-palette=\"$p\">/" "$d/index.html"
+            out=$(node scripts/validate.mjs "$d")
+            echo "$p: $(tail -1 <<<"$out")"
+            if grep -q 'R11' <<<"$out"; then echo "$out"; echo "::error::palette $p fails the R11 contrast floor"; exit 1; fi
+          done
       - name: Render check
         run: |
           node scripts/render-png.mjs examples/showcase --out /tmp/renders
@@ -63,4 +80,4 @@ jobs:
           node scripts/check-pptx.mjs /tmp/datum.pptx --expect-slides 17
           node scripts/export-pptx.mjs styles/magazine/golden --out /tmp/magazine.pptx
           unzip -l /tmp/magazine.pptx | grep -q "media-.*\.mp4"
-          node scripts/check-pptx.mjs /tmp/magazine.pptx --expect-slides 18
+          node scripts/check-pptx.mjs /tmp/magazine.pptx --expect-slides 24

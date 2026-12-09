@@ -16,13 +16,13 @@
 
 一句话说清楚它和同类项目的区别：**别人的网页 PPT 很美但导不出 .pptx，通用 HTML→PPTX 翻译又太脆——这里用「风格库独立版式注册制 + 浏览器实测驱动映射」同时拿到两者**：每页声明封闭集合内的 `data-layout` 与 `data-role`，导出器在浏览器里实测渲染几何后按固定比例（1280×720 → 960×540pt）写进 pptxgenjs，结果可预期、可回归测试。
 
-## 风格库（全 12 套 `ready` 风格 · 共 207 个注册版式）
+## 风格库（全 12 套 `ready` 风格 · 共 213 个注册版式）
 
 按 [风格库设计稿](docs/superpowers/specs/2026-10-08-style-library-design.md) 规划的全部 **12 套风格（A–L，覆盖 5 大分组）** 已全量交付并全部验证 `ready`，每种拥有完全独立的版式几何与视觉语言，开场先打开 **[在线交互式风格画廊](https://ye4wzp.github.io/zifeiyu-ppt-skill/)**（本地文件 [docs/styles/index.html](docs/styles/index.html)）筛选、对比、选定一种：
 
 | 风格 | ID | 分组 | 版式数 | 视觉特征 | 推荐场合 |
 |---|---|---|---|---|---|
-| **A 杂志 · 暖纸** | `magazine` | 编辑排印 | 18 | 暖纸墨字、思源宋大标题、Playfair 斜体数字、柠檬黄单点强调 | 分享、宣传、人文 |
+| **A 杂志 · 暖纸** | `magazine` | 编辑排印 | 24 | 暖纸墨字、思源宋大标题、Playfair 斜体数字、单点高亮；6 个无图纯排版版式、5 套配色、演示时封面级页面带墨云氛围层 | 分享、宣传、人文 |
 | **B 瑞士 · 网格** | `swiss` | 商务理性 | 17 | 极细无衬线巨字、单一克莱因蓝、严格网格与色块、蓝/墨双态页 | 数据、发布、技术 |
 | **C 发布会 · 暗场** | `keynote` | 舞台冲击 | 18 | 近黑底、满版压暗写真、大字居中、暖黄强调、深色圆角卡片 | 路演、发布、大屏演讲 |
 | **D 报刊 · 版面** | `broadsheet` | 编辑排印 | 17 | 暖报纸底、报头粗细双线、竖分栏线、重宋体标题、暗红栏目名 | 工作汇报、机构材料、高密度内容 |
@@ -44,7 +44,7 @@
 - **风格包 × 20 页面角色解耦**：12 个核心角色（`cover / agenda / section / statement / kpi / compare / points / process / timeline / image / image-text / closing`）+ 8 个扩展角色（`bars / table / gallery / cycle / matrix / system / video / audio`）。校验器、导出器、动画层只认角色与骨架声明属性，新增风格零导出维护成本。
 - **四格式一键交付链**：HTML 演示 → 可编辑 PPTX（支持 `--native-charts` 原生条形图与实验性 `--embed-fonts` 字体嵌入）→ 矢量 PDF → 逐页 PNG，HTML 是唯一源文件。
 - **三道机器质量门**：
-  - `validate.mjs` 执行 **R1–R16** 量化规则（版式注册、类名白名单、画布溢出分档建议、字号下限 16px、文本碰撞、数据出处与条形比例诚实、对比度下限、媒体契约、占位符拦截、节奏控制、PPTX 导出一致性），error 即阻断交付；
+  - `validate.mjs` 执行 **R1–R16** 量化规则（版式注册、类名白名单、画布溢出分档建议、字号下限（正文 16px、页眉页脚 12px）、文本碰撞、数据出处与条形比例诚实、对比度下限、媒体契约、占位符拦截、节奏控制、PPTX 导出一致性），error 即阻断交付；
   - `check-style.mjs` 守住风格包完整性（核心角色覆盖、金样↔注册表一致、骨架 class 全定义）；
   - `check-pptx.mjs` 在导出后检查 OOXML 包结构、关系与图表 XML；`npm run regress` 守住全部金样的像素回归基线。
 - **确定性字体子集**：思源黑 VF / 思源宋（Light–Heavy）/ 霞鹜文楷（LXGW WenKai）/ Inter / Playfair Display / JetBrains Mono 按 deck 实际用字裁切为 `.woff2` 随目录分发，`file://` 直接可用、三端渲染一致。
@@ -89,7 +89,7 @@ node scripts/sync-skill.mjs [--check]                        # 同步/检查 ~/.
 npm test && npm run regress                                  # 单元测试 + 全金样像素回归
 ```
 
-演示快捷键：方向键翻页 · `F` 全屏 · `S` 演讲者控制台。
+演示快捷键：方向键翻页（先逐条点亮 `data-step`）· `Esc` 总览 · `B` 冻结氛围层与动效 · `F` 全屏 · `S` 演讲者控制台。
 
 ![演讲者模式](docs/preview/presenter.png)
 

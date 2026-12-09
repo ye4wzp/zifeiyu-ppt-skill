@@ -54,6 +54,15 @@ else {
   for (const k of missing) errors.push(`layouts.md skeleton uses class "${k}" that neither base.css nor style.css defines`);
 }
 if (!existsSync(join(dir, 'style.css'))) errors.push('no style.css');
+else {
+  // metaClasses lower the R4 floor, palettes are picked by <html data-palette>:
+  // both must exist in the sheet or decks silently fall back
+  const sheet = read('style.css');
+  for (const c of m.metaClasses || []) if (!new RegExp(`\\.${c}\\b`).test(sheet)) errors.push(`metaClasses lists "${c}" but style.css never defines .${c}`);
+  const [first, ...rest] = Object.keys(m.palettes || {});
+  for (const p of rest) if (!sheet.includes(`[data-palette="${p}"]`)) errors.push(`palette "${p}" is listed in the manifest but style.css has no [data-palette="${p}"] tokens`);
+  if (first && sheet.includes(`[data-palette="${first}"]`)) warns.push(`palette "${first}" is the default (first listed) and should live in :root, not [data-palette]`);
+}
 
 // font sources and listed asset dirs
 const fontsSrc = join(root, 'assets/fonts-src');

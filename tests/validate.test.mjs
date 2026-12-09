@@ -44,3 +44,24 @@ test('style-mode violations are caught', () => {
     'R12 stylesheet "assets/extra.css"',
   ]) assert.ok(r.stdout.includes(needle), `missing: ${needle}\n${r.stdout}`);
 });
+
+test('R4: 16px floor for reading text, 12px for the style\'s metaClasses', () => {
+  const r = run(makeDeck(`
+<section class="slide is-dark" data-layout="magazine/statement" data-role="statement">
+  <p class="mg-mono mg-folio">NOTE — 12PX META</p>
+  <p class="mg-body" style="top: 300px; left: 96px; width: 400px; font-size: 13px;">正文太小</p>
+  <p class="mg-mono" style="top: 400px; left: 96px; width: 400px; font-size: 11px;">META TOO SMALL</p>
+</section>`, { style: 'magazine' }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /R4 slide 1 <p> "正文太小": font-size 13px below 16px floor/);
+  assert.match(r.stdout, /R4 slide 1 <p> "META TOO SMALL": font-size 11px below 12px floor \(meta text\)/);
+  assert.doesNotMatch(r.stdout, /R4 .*NOTE — 12PX META/);
+});
+
+test('R15: a fourth same-state page in a row warns, three do not', () => {
+  const page = '<section class="slide" data-layout="fixture/card" data-role="points"><h3 class="fx-h">标题</h3></section>';
+  const three = run(makeDeck(page.repeat(3)));
+  assert.doesNotMatch(three.stdout, /consecutive/, three.stdout);
+  const four = run(makeDeck(page.repeat(4)));
+  assert.match(four.stdout, /R15 slides 1–4: 4 consecutive light pages/, four.stdout);
+});

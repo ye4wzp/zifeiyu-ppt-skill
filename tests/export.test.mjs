@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import JSZip from 'jszip';
+import { PNG } from 'pngjs';
 import { makeDeck } from './helpers.mjs';
 
 const deck = makeDeck(`
@@ -37,6 +38,10 @@ test('exports native primitives', async () => {
   assert.match(xml, /标题<\/a:t>(?:(?!<\/p:sp>)[\s\S])*说明文字/); // one shape, two paragraphs
   assert.equal((xml.match(/<p:pic>/g) || []).length, 2); // baked photo + rastered gradient
   assert.doesNotMatch(xml, /typeface="PingFang SC"/); // mapped via manifest fonts.office
+  // baked crops are 2x snapshots: the 240x160 photo slot must not ship 1x pixels (blurs full-screen)
+  const pngs = await Promise.all(Object.keys(zip.files).filter((f) => /^ppt\/media\/.*\.png$/.test(f))
+    .map(async (f) => PNG.sync.read(Buffer.from(await zip.file(f).async('uint8array')))));
+  assert.ok(pngs.some((img) => img.width === 480 && img.height === 320), pngs.map((i) => `${i.width}x${i.height}`).join(', '));
 });
 
 test('keeps element-level italic', async () => {

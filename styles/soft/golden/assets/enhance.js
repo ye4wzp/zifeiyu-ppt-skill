@@ -48,11 +48,12 @@
     scale:    { from: { transform: 'scale(0)' }, delay: 150, step: 180, dur: 500 },
   };
 
+  // reveal-step elements ([data-step]) belong to runtime.js; B (static) skips motion
   const animate = (slide) => {
-    if (slide.dataset.animated) return;
+    if (slide.dataset.animated || document.body.classList.contains('is-static')) return;
     slide.dataset.animated = '1';
     const seen = {};
-    slide.querySelectorAll('[data-anim]').forEach((el) => {
+    slide.querySelectorAll('[data-anim]:not([data-step])').forEach((el) => {
       const r = RECIPES[el.dataset.anim];
       if (!r) return;
       const i = (seen[el.dataset.anim] = (seen[el.dataset.anim] ?? -1) + 1);
@@ -61,7 +62,7 @@
       play(el, Object.fromEntries(Object.keys(r.from).map((k) => [k, ''])), at, r.dur);
       if (r.after) setTimeout(() => r.after(el), at);
     });
-    slide.querySelectorAll('img, video').forEach((m) => {
+    slide.querySelectorAll('img:not([data-step]), video:not([data-step])').forEach((m) => {
       prep(m, { opacity: '0', transform: 'scale(1.04)' });
       play(m, { opacity: '', transform: '' }, 0, 900);
     });

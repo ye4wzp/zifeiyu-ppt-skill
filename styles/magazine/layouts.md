@@ -1,6 +1,6 @@
 # 杂志 · 暖纸（magazine）版式注册表
 
-> 状态：ready · 18 个版式，覆盖全部 12 个核心角色 + matrix / bars / table / gallery / video / audio。
+> 状态：ready · 24 个版式（18 个图文版式 + 6 个 `-type` 纯排版版式），覆盖全部 12 个核心角色 + matrix / bars / table / gallery / video / audio。
 
 规则：整块复制骨架，只替换文字与图片路径；不得增删结构、不得改类名。骨架上的 `data-layout / data-role / data-merge / data-anim / data-source / data-value / data-label / data-chart / data-media` 是导出与动画的声明，原样保留（说明见 `references/roles.md`）。金样：`styles/magazine/golden/`；金样文字来自 `docs/golden-content.md`。
 
@@ -8,11 +8,14 @@
 
 1. **版心**：左右各 96px，页眉等宽标签在 top 64，页脚细线在 640、页脚文字在 660；照片栏从 left 640（封面）或 704（内页）起。
 2. **字体分工**：标题 / 步骤名 / 标签用宋体粗（`mg-serif`）；一句拉丁斜体（`mg-it`）给标题配副声部；数字一律 `mg-num`（Playfair 等高数字；Office 里是 Times New Roman，同为等高数字——旧式数字的 0 像字母 o，见 failures.md #5）；说明文字 `mg-body`；页眉页脚、图注、出处用等宽 `mg-mono`（大写拉丁直接写成大写，不用 text-transform）。
-3. **柠檬黄全页只用一处**：用 `<span class="is-mark">`，导出为 PPTX 原生高亮；不用 `is-accent`（黄色字在暖纸上不可读）。
-4. **照片是主角**：每张图带 `FIG. NN — 图注` 等宽图注；金样配图是 gen-art 抽象图，图注写「示意图」。
+3. **高亮色全页只用一处**：用 `<span class="is-mark">`，导出为 PPTX 原生高亮；不用 `is-accent`（默认柠檬黄做字色在暖纸上不可读）。
+4. **照片是主角，但不硬凑**：每张图带 `FIG. NN — 图注` 等宽图注；金样配图是 gen-art 抽象图，图注写「示意图」。手里没有合适的真实照片时，换同角色的 `-type` 纯排版版式（cover / section / closing / kpi / process / points 各有一个），不要用抽象图或无关图填槽。
 5. **大标题不放拉丁字母**：宋体粗的拉丁字形很宽，`HTML`、`PPTX` 这类词放进斜体副题或说明。
-6. **墨页**：`slide is-dark` 只给 statement / video / closing，用来打断暖纸页的节奏。
+6. **墨页与节奏**：任何版式都可以加 `is-dark` 变成墨页；连续同为浅色或同为墨色的页最多 3 页（R15），每 3 页至少插一张墨页、满版图页或章节页。封面级大页（cover / section / statement / closing 及其 `-type`）最适合做节奏点。
 7. **标题头**：半宽两行标题用 `mg-head mg-head1/2`，整行标题用 `mg-title`，下面的斜体一句用 `mg-voice`。
+8. **配色**：在 `<html>` 上写 `data-palette`，整套 token 一起换，墨页跟着换：`lemon`（默认，可省略）柠檬暖纸 · `harbor` 海港蓝 · `celadon` 青瓷 · `pine` 松烟 · `ochre` 赭石。一份 deck 只用一套；`new-deck.mjs --palette <id>` 会替你写好。
+9. **氛围层（只在网页演示时出现）**：cover / statement 与三个封面级 `-type` 版式在演示模式下自动铺一层缓慢流动的墨云（墨页上更明显），校验、截图、PDF、PPTX 都看不到它，也不需要任何标记；按 B 冻结。
+10. **逐条点亮**：给要分步出现的元素加 `data-step="1"`、`data-step="2"`…，同号一起出现；演示时按 → 先逐组点亮再翻页。只用在流程、要点、对比这类「一条一条讲」的页；导出和截图里全部可见。
 
 ## magazine/cover · cover
 
@@ -65,7 +68,7 @@
   <p class="mg-mono mga-page" style="top: 512px;">P. 13</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">02 / 18</p>
+  <p class="mg-mono mg-pageno">02 / 24</p>
 </section>
 ```
 
@@ -83,7 +86,7 @@
   <p class="mg-mono mgs-by">— SKILL.md · 设计原则</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">03 / 18</p>
+  <p class="mg-mono mg-pageno">03 / 24</p>
 </section>
 ```
 
@@ -100,7 +103,7 @@
   <h2 class="mg-serif mgx-title" data-anim="rise">风格库</h2>
   <p class="mg-it mgx-it" data-anim="rise">Twelve ways to set a page.</p>
   <p class="mg-mono mg-cap-on mg-foot">FIG. 03 — 示意图</p>
-  <p class="mg-mono mg-cap-on mg-pageno">04 / 18</p>
+  <p class="mg-mono mg-cap-on mg-pageno">05 / 24</p>
 </section>
 ```
 
@@ -136,7 +139,7 @@
   <div class="mg-hair mgm-hair" data-shape="rect" style="top: 584px;"></div>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">Source — 风格库设计规格 2026-10-08 §2</p>
-  <p class="mg-mono mg-pageno">05 / 18</p>
+  <p class="mg-mono mg-pageno">06 / 24</p>
 </section>
 ```
 
@@ -163,7 +166,7 @@
   <p class="mg-serif mgv-nl mgv-rn" data-anim="rise">种风格，各有<span class="is-mark">一套版式</span></p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">06 / 18</p>
+  <p class="mg-mono mg-pageno">07 / 24</p>
 </section>
 ```
 
@@ -185,7 +188,7 @@
   <p class="mg-mono mgi-note">PRIMITIVES — ROUNDRECT · LINE · CHEVRON · ROTATE · SHADOW · EAVERT</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">07 / 18</p>
+  <p class="mg-mono mg-pageno">08 / 24</p>
 </section>
 ```
 
@@ -200,7 +203,7 @@
   <p class="mg-mono mgf-cap">FIG. 05 — 示意图</p>
   <h2 class="mg-serif mgf-title" data-anim="rise">先选风格，再写内容</h2>
   <p class="mg-body mgf-p" data-anim="rise">风格决定版面，版面决定一页能放多少字。</p>
-  <p class="mg-mono mg-cap-on mg-pageno">08 / 18</p>
+  <p class="mg-mono mg-cap-on mg-pageno">14 / 24</p>
 </section>
 ```
 
@@ -224,7 +227,7 @@
   <p class="mg-body mgt-p mgt-c3" data-merge="c3" data-anim="rise">十六条规则查版式、字号、出处与导出一致性，错误清零才交付。</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">FIG. 06 — 三幅均为示意图</p>
-  <p class="mg-mono mg-pageno">09 / 18</p>
+  <p class="mg-mono mg-pageno">10 / 24</p>
 </section>
 ```
 
@@ -252,7 +255,7 @@
   <p class="mg-body mgk-sub mgk-r2s" data-merge="r2" data-anim="rise">PPTX · PDF · PNG，HTML 是唯一的源</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot" data-source>Source — 本仓库 scripts/validate.mjs · scripts/lib/roles.mjs</p>
-  <p class="mg-mono mg-pageno">10 / 18</p>
+  <p class="mg-mono mg-pageno">12 / 24</p>
 </section>
 ```
 
@@ -291,7 +294,7 @@
   <p class="mg-mono mgb-ids" style="top: 544px; left: 548px;" data-chart>R16</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot" data-source>Source — scripts/validate.mjs 规则注释（R1–R16），按守护对象分组</p>
-  <p class="mg-mono mg-pageno">11 / 18</p>
+  <p class="mg-mono mg-pageno">15 / 24</p>
 </section>
 ```
 
@@ -333,7 +336,7 @@
   <p class="mg-mono mgd-s" style="top: 560px;">fetch-fonts.mjs</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot" data-source>Source — 本仓库 SKILL.md · scripts/ · assets/base.css</p>
-  <p class="mg-mono mg-pageno">12 / 18</p>
+  <p class="mg-mono mg-pageno">16 / 24</p>
 </section>
 ```
 
@@ -352,7 +355,7 @@
   <p class="mg-mono mgw-hint"><span class="is-mark">0:08</span> · MP4</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">13 / 18</p>
+  <p class="mg-mono mg-pageno">17 / 24</p>
 </section>
 ```
 
@@ -382,7 +385,7 @@
   <p class="mg-body mgp-p mgp-c4" data-merge="s4" data-anim="rise">一键得到可编辑 PPTX、矢量 PDF 与逐页 PNG。</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">14 / 18</p>
+  <p class="mg-mono mg-pageno">18 / 24</p>
 </section>
 ```
 
@@ -421,7 +424,7 @@
   <p class="mg-body mgl-p mgl-c5" data-merge="c5" data-anim="rise">十二种风格，版式独立。</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">Source — git log · 2026-07-16 → 2026-10-08</p>
-  <p class="mg-mono mg-pageno">15 / 18</p>
+  <p class="mg-mono mg-pageno">20 / 24</p>
 </section>
 ```
 
@@ -442,7 +445,7 @@
   <p class="mg-mono mgg-cap mgg-w3">FIG. 13 — 示意图</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">Source — scripts/gen-art.mjs · 固定种子，输出可复现</p>
-  <p class="mg-mono mg-pageno">16 / 18</p>
+  <p class="mg-mono mg-pageno">21 / 24</p>
 </section>
 ```
 
@@ -468,7 +471,7 @@
   <p class="mg-mono mgo-time" data-media="clock">0:00 / 0:08</p>
   <div class="mg-hair mg-rule" data-shape="rect"></div>
   <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
-  <p class="mg-mono mg-pageno">17 / 18</p>
+  <p class="mg-mono mg-pageno">22 / 24</p>
 </section>
 ```
 
@@ -488,6 +491,141 @@
   <p class="mg-body mge-p">风格画廊：docs/styles/index.html</p>
   <div class="mg-hair mge-hair" data-shape="rect"></div>
   <p class="mg-mono mge-meta">VOL. 01 — END</p>
-  <p class="mg-mono mg-pageno">18 / 18</p>
+  <p class="mg-mono mg-pageno">23 / 24</p>
+</section>
+```
+
+## magazine/cover-type · cover
+
+纯排版封面（不需要照片）。卷号 → 高亮 kicker（全页唯一一处高亮）→ 两行宋体巨标题（每行一个 h1，每行 ≤8 个汉字）→ 拉丁斜体一句 → 两行以内说明 → 页脚细线 + 左右两段等宽元信息。演示时背后有墨云氛围层。
+
+```html
+<section class="slide" data-layout="magazine/cover-type" data-role="cover">
+  <p class="mg-mono mg-folio">VOL. 01 — 2026 · ZIFEIYU PPT SKILL</p>
+  <p class="mg-mono mgct-kicker"><span class="is-mark">网页演示 · 可编辑导出</span></p>
+  <h1 class="mg-serif mgct-title mgct-t1" data-merge="title" data-anim="rise">一份源文件，</h1>
+  <h1 class="mg-serif mgct-title mgct-t2" data-merge="title" data-anim="rise">三种交付。</h1>
+  <p class="mg-it mgct-it" data-anim="rise">One source, every format.</p>
+  <p class="mgct-sub" data-anim="rise">浏览器里直接演示，再一键导出可编辑 PPTX、矢量 PDF 与逐页 PNG。</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mgct-meta">STYLE A — MAGAZINE · 1280 × 720</p>
+  <p class="mg-mono mgct-date">2026.12</p>
+</section>
+```
+
+## magazine/section-type · section
+
+纯排版章节页（不需要照片），建议加 `is-dark`。巨号章节数字、宋体章节名、斜体一句。
+
+```html
+<section class="slide is-dark" data-layout="magazine/section-type" data-role="section">
+  <p class="mg-mono mg-folio">CHAPTER 02</p>
+  <p class="mg-num mgxt-num" data-anim="rise">02</p>
+  <h2 class="mg-serif mgxt-title" data-anim="rise">测量与导出</h2>
+  <p class="mg-it mgxt-it" data-anim="rise">Measure first, then draw.</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
+  <p class="mg-mono mg-pageno">09 / 24</p>
+</section>
+```
+
+## magazine/kpi-type · kpi
+
+纯排版数据页（不需要照片）。整行结论标题 + 斜体副题；粗线下三组「大数字 / 标签 / 两行说明」，组间竖细线。三个数都必须真实，页脚 `data-source` 写出处；数字 ≤4 个字符。
+
+```html
+<section class="slide" data-layout="magazine/kpi-type" data-role="kpi">
+  <p class="mg-mono mg-folio">03 — BY THE NUMBERS</p>
+  <h2 class="mg-serif mg-title" data-anim="rise">一套底座，撑起整座风格库。</h2>
+  <p class="mg-it mg-voice" data-anim="rise">One foundation, twelve styles.</p>
+  <div class="mg-ink mgkt-ink" data-shape="rect" data-anim="draw"></div>
+  <div class="mgkt-split mgkt-s1" data-shape="rect"></div>
+  <div class="mgkt-split mgkt-s2" data-shape="rect"></div>
+  <p class="mg-num mgkt-num mgkt-c1" data-anim="count">12</p>
+  <p class="mg-serif mgkt-label mgkt-c1" data-merge="c1" data-anim="rise">种风格</p>
+  <p class="mg-body mgkt-sub mgkt-c1" data-merge="c1" data-anim="rise">五个分组，按场合挑一种，整份只用这一种</p>
+  <p class="mg-num mgkt-num mgkt-c2" data-anim="count">20</p>
+  <p class="mg-serif mgkt-label mgkt-c2" data-merge="c2" data-anim="rise">个页面角色</p>
+  <p class="mg-body mgkt-sub mgkt-c2" data-merge="c2" data-anim="rise">其中 12 个是每种风格必须覆盖的核心角色</p>
+  <p class="mg-num mgkt-num mgkt-c3" data-anim="count">16</p>
+  <p class="mg-serif mgkt-label mgkt-c3" data-merge="c3" data-anim="rise">条校验规则</p>
+  <p class="mg-body mgkt-sub mgkt-c3" data-merge="c3" data-anim="rise">R1–R16，错误清零才交付</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mg-foot" data-source>Source — 本仓库 styles/*/manifest.json · scripts/lib/roles.mjs · scripts/validate.mjs</p>
+  <p class="mg-mono mg-pageno">13 / 24</p>
+</section>
+```
+
+## magazine/process-type · process
+
+纯排版流程页（不需要照片）。整行标题 + 斜体副题；粗线下四列「大编号 / 步骤名 / 两行说明」，可加 `data-step` 逐步点亮。最关键的一步用 `is-mark`（全页唯一一处）；说明每条 ≤26 字。
+
+```html
+<section class="slide" data-layout="magazine/process-type" data-role="process">
+  <p class="mg-mono mg-folio">04 — WORKFLOW</p>
+  <h2 class="mg-serif mg-title" data-anim="rise">从大纲到成稿，四步。</h2>
+  <p class="mg-it mg-voice" data-anim="rise">From outline to deck.</p>
+  <div class="mg-ink mgpt-ink" data-shape="rect" data-anim="draw"></div>
+  <p class="mg-num mgpt-num mgp-c1" data-merge="s1" data-step="1">01</p>
+  <h3 class="mg-serif mgpt-h mgp-c1" data-merge="s1" data-step="1">定大纲</h3>
+  <p class="mg-body mgpt-p mgp-c1" data-merge="s1" data-step="1">先写每页讲什么、停多久，再挑风格和版式。</p>
+  <p class="mg-num mgpt-num mgp-c2" data-merge="s2" data-step="2">02</p>
+  <h3 class="mg-serif mgpt-h mgp-c2" data-merge="s2" data-step="2">出样张</h3>
+  <p class="mg-body mgpt-p mgp-c2" data-merge="s2" data-step="2">封面加一页典型内容，确认方向再批量做。</p>
+  <p class="mg-num mgpt-num mgp-c3" data-merge="s3" data-step="3">03</p>
+  <h3 class="mg-serif mgpt-h mgp-c3" data-merge="s3" data-step="3">过校验</h3>
+  <p class="mg-body mgpt-p mgp-c3" data-merge="s3" data-step="3">类名、字号、出处、节奏，错误必须清零。</p>
+  <p class="mg-num mgpt-num mgp-c4" data-merge="s4" data-step="4">04</p>
+  <h3 class="mg-serif mgpt-h mgp-c4" data-merge="s4" data-step="4"><span class="is-mark">上台</span></h3>
+  <p class="mg-body mgpt-p mgp-c4" data-merge="s4" data-step="4">按 S 开演讲台，讲稿、计时和下一页都在手边。</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
+  <p class="mg-mono mg-pageno">19 / 24</p>
+</section>
+```
+
+## magazine/points-type · points
+
+纯排版三要点（不需要照片）。整行标题 + 斜体副题；三列「大编号 / 细线 / 小标题 / 两到三行说明」。说明 ≤40 字。
+
+```html
+<section class="slide is-dark" data-layout="magazine/points-type" data-role="points">
+  <p class="mg-mono mg-folio">05 — ON STAGE</p>
+  <h2 class="mg-serif mg-title" data-anim="rise">上台那一刻，网页比幻灯片多三样。</h2>
+  <p class="mg-it mg-voice" data-anim="rise">What a web deck adds on stage.</p>
+  <p class="mg-num mgtt-num mgt-c1" data-anim="rise">01</p>
+  <div class="mg-hair mgtt-hair mgt-c1" data-shape="rect" data-anim="draw"></div>
+  <h3 class="mg-serif mgtt-h mgt-c1" data-merge="c1" data-anim="rise">逐条点亮</h3>
+  <p class="mg-body mgtt-p mgt-c1" data-merge="c1" data-anim="rise">讲到哪一条亮哪一条，听众不会提前读完整页。</p>
+  <p class="mg-num mgtt-num mgt-c2" data-anim="rise">02</p>
+  <div class="mg-hair mgtt-hair mgt-c2" data-shape="rect" data-anim="draw"></div>
+  <h3 class="mg-serif mgtt-h mgt-c2" data-merge="c2" data-anim="rise">一眼总览</h3>
+  <p class="mg-body mgtt-p mgt-c2" data-merge="c2" data-anim="rise">按 Esc 铺开全部页面，点一下跳过去，答疑时最好用。</p>
+  <p class="mg-num mgtt-num mgt-c3" data-anim="rise">03</p>
+  <div class="mg-hair mgtt-hair mgt-c3" data-shape="rect" data-anim="draw"></div>
+  <h3 class="mg-serif mgtt-h mgt-c3" data-merge="c3" data-anim="rise">会呼吸的<span class="is-mark">封面</span></h3>
+  <p class="mg-body mgtt-p mgt-c3" data-merge="c3" data-anim="rise">封面和墨页背后有缓慢流动的墨云，导出时自动去掉。</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
+  <p class="mg-mono mg-pageno">11 / 24</p>
+</section>
+```
+
+## magazine/closing-type · closing
+
+纯排版结尾墨页（不需要照片）。巨号斜体致谢、两行宋体标题（第二行高亮）、等宽标签 + 命令 + 一句说明。
+
+```html
+<section class="slide is-dark" data-layout="magazine/closing-type" data-role="closing">
+  <p class="mg-mono mg-folio">VOL. 01 — END</p>
+  <p class="mg-it mget-it" data-anim="rise">Thank you.</p>
+  <h2 class="mg-serif mget-title mget-t1" data-merge="title" data-anim="rise">挑一种风格，</h2>
+  <h2 class="mg-serif mget-title mget-t2" data-merge="title" data-anim="rise"><span class="is-mark">开始下一份。</span></h2>
+  <p class="mg-mono mget-label">START — 新建 DECK</p>
+  <p class="mget-cmd">node scripts/new-deck.mjs my-deck --style magazine --palette harbor</p>
+  <p class="mg-body mget-p">风格画廊：docs/styles/index.html</p>
+  <div class="mg-hair mg-rule" data-shape="rect"></div>
+  <p class="mg-mono mg-foot">ZIFEIYU PPT SKILL · VOL. 01</p>
+  <p class="mg-mono mg-pageno">24 / 24</p>
 </section>
 ```

@@ -1,0 +1,17 @@
+{
+  "_why": "R15b in style decks (≥4 same light/dark pages in a row) tightened from ≥7 on 2026-12-09; these golden decks predate it. Legacy examples keep the 7-page run (showcase's one is the known specimen warning). Counts may only go down — CI fails if one grows.",
+  "examples/showcase": 1,
+  "examples/media": 0,
+  "styles/broadsheet/golden": 1,
+  "styles/consulting/golden": 2,
+  "styles/datum/golden": 1,
+  "styles/keynote/golden": 1,
+  "styles/magazine/golden": 0,
+  "styles/oriental/golden": 1,
+  "styles/photobook/golden": 0,
+  "styles/poster/golden": 2,
+  "styles/scrapbook/golden": 2,
+  "styles/soft/golden": 1,
+  "styles/swiss/golden": 1,
+  "styles/zen/golden": 2
+}

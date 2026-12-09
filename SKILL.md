@@ -7,10 +7,10 @@ description: 生成锁定设计系统的网页 PPT（1280×720 HTML），从风�
 
 风格库：每种风格一套独立版式。先选风格，再把内容装进这个风格的注册版式，产出单目录网页 PPT；HTML 是唯一的源，PPTX / PDF / PNG 是一键衍生物。
 
-## 风格库（全 12 套 `ready` · 207 个注册版式）
+## 风格库（全 12 套 `ready` · 213 个注册版式）
 
-- 12 套风格已按 `docs/superpowers/specs/2026-10-08-style-library-design.md` 全量交付（全部 `status: ready`，共 207 个注册版式），覆盖全部 5 个风格分组，开场展示交互画廊 `docs/styles/index.html`（`node scripts/style-gallery.mjs` 重新生成，`docs/styles/gallery.png` 可直接发给用户看）：
-  - **编辑排印**：**A 杂志 · 暖纸**（`magazine`，18 版式）· **D 报刊 · 版面**（`broadsheet`，17 版式）
+- 12 套风格已按 `docs/superpowers/specs/2026-10-08-style-library-design.md` 全量交付（全部 `status: ready`，共 213 个注册版式），覆盖全部 5 个风格分组，开场展示交互画廊 `docs/styles/index.html`（`node scripts/style-gallery.mjs` 重新生成，`docs/styles/gallery.png` 可直接发给用户看）：
+  - **编辑排印**：**A 杂志 · 暖纸**（`magazine`，24 版式，含 6 个无图 `-type` 版式与 5 套配色）· **D 报刊 · 版面**（`broadsheet`，17 版式）
   - **商务理性**：**B 瑞士 · 网格**（`swiss`，17 版式）· **F 柔和 · 产品**（`soft`，17 版式）· **H 咨询 · 白皮书**（`consulting`，17 版式）· **L 工程制图**（`datum`，17 版式）
   - **舞台冲击**：**C 发布会 · 暗场**（`keynote`，18 版式）· **E 大字报 · 粗野**（`poster`，17 版式）
   - **影像叙事**：**G 摄影集 · 画册**（`photobook`，18 版式）· **J 拼贴 · 手账**（`scrapbook`，17 版式）
@@ -58,6 +58,7 @@ description: 生成锁定设计系统的网页 PPT（1280×720 HTML），从风�
 ### 第 3 步 · 建 deck
 ```bash
 node scripts/new-deck.mjs <deck-dir> --style <id>                  # 风格库
+node scripts/new-deck.mjs <deck-dir> --style magazine --palette harbor   # 带配色（风格 manifest 的 palettes 列表）
 node scripts/new-deck.mjs <deck-dir> --theme paper|graphite|forest   # legacy
 node scripts/new-deck.mjs <deck-dir> --refresh                     # 已有 deck 换上最新运行时与风格包
 ```
@@ -67,8 +68,9 @@ node scripts/new-deck.mjs <deck-dir> --refresh                     # 已有 deck
 先只做两页：封面 + 内容最典型的一页。渲染截图给用户确认后，才进入批量生产。方向错误在 2 页时修正，不在 13 页时返工。
 
 ### 第 5 步 · 批量填充
-批量填充前先列一张**明暗节奏表**：每 3–5 页安排一次节奏断点（反色页 / 色场页 / 全幅图），把断点位置连同版式一起定死——校验器 R15 是这条纪律的机器兜底（相邻页同版式、连续 ≥7 页同明暗状态即预警）。
-先按 `references/narratives.md` 选叙事模板（路演/汇报/宣传）定页序，再逐页：按 `references/roles.md` 把内容形状对到角色 → 在 `styles/<id>/layouts.md` 里挑该角色的版式 → 复制骨架 → 只替换文字/图片 → 自查密度。图片放 `<deck-dir>/assets/img/`，命名 `{页码}-{语义}.{ext}`。
+批量填充前先列一张**明暗节奏表**：同为浅色或同为深色的页连续不超过 3 页，断点用墨页（`is-dark`）/ 色场页 / 全幅图 / 章节页，把断点位置连同版式一起定死——校验器 R15 是这条纪律的机器兜底（相邻页同版式、风格库 deck 连续 ≥4 页同明暗状态即预警）。
+没有合适照片的页，用同角色的 `-type` 纯排版版式（风格提供时），不拿抽象图或无关图填槽。一条一条讲的内容（流程、要点）给元素加 `data-step="1/2/3…"`，演示时按 → 逐组点亮（`references/authoring.md`）。
+先按 `references/narratives.md` 选叙事模板（讲课/路演/汇报/宣传）定页序，再逐页：按 `references/roles.md` 把内容形状对到角色 → 在 `styles/<id>/layouts.md` 里挑该角色的版式 → 复制骨架 → 只替换文字/图片 → 自查密度。图片放 `<deck-dir>/assets/img/`，命名 `{页码}-{语义}.{ext}`。
 
 ### 第 6 步 · 字体子集 + 机器校验（第一道门）
 ```bash
@@ -76,7 +78,7 @@ node scripts/subset-fonts.mjs <deck-dir>      # 文字定稿后生成 deck 内�
 node scripts/validate.mjs <deck-dir>          # Web 档
 node scripts/validate.mjs <deck-dir> --office # Office 档
 ```
-错误必须清零。溢出的处理顺序：精简文案 → 参数化行内样式微调 → 换版式；禁止缩小字号到 16px 以下。
+错误必须清零。溢出的处理顺序：精简文案 → 参数化行内样式微调 → 换版式；禁止把读的文字缩到 16px 以下（风格 manifest `metaClasses` 登记的页眉、页脚、图注类可到 12px，R4）。
 
 ### 第 7 步 · 视觉自检（第二道门）
 ```bash
@@ -85,7 +87,7 @@ node scripts/render-png.mjs <deck-dir>
 逐页查看渲染图，按 `references/checklist.md` 的 P0–P3 分级检查；P0/P1 必须修复。
 
 ### 第 8 步 · 交付
-Web 档交付 deck 目录（浏览器打开 index.html，方向键翻页，F 全屏，**S 开演讲者控制台**——双窗同步、下页预览、计时器、讲稿提示）。讲稿写法：每页末尾可加 `<aside class="notes"><p>提示语</p></aside>`，仅演讲者可见，永不进入渲染与导出；写"提示信号"（每页 ≤3 短句），不写逐字稿。按需追加：
+Web 档交付 deck 目录（浏览器打开 index.html，方向键翻页并推进 `data-step`，横向推屏转场，Esc 总览，F 全屏，B 冻结氛围层与动效，**S 开演讲者控制台**——双窗同步、下页预览、计时器、步骤进度、讲稿提示）。风格声明了 `--fx` 的封面级页面在演示时自动铺氛围层，校验、截图、PDF、PPTX 都不含它。讲稿写法：每页末尾可加 `<aside class="notes"><p>提示语</p></aside>`，仅演讲者可见，永不进入渲染与导出；自己讲写"提示信号"（每页 ≤3 短句），交给别人讲时写完整讲法与停留时长。按需追加：
 ```bash
 node scripts/export-pdf.mjs <deck-dir>                 # 矢量 PDF（两档皆可）
 node scripts/export-pptx.mjs <deck-dir>                # Office 档；字体按风格 manifest 映射（legacy 用 --cjk-font "Microsoft YaHei"）
@@ -108,10 +110,10 @@ legacy 内容形状 → 版式：数据指标 2–3 个 L07 · 行级对比数�
 - `docs/styles/index.html` — 风格画廊（选风格时给用户看）
 - `styles/<id>/layouts.md` — 当前风格的版式注册表与可复制骨架
 - `references/roles.md` — 角色表、内容形状 → 角色、骨架声明属性与 R16
-- `references/narratives.md` — 路演/汇报/宣传三套叙事页序模板
+- `references/narratives.md` — 讲课/路演/汇报/宣传四套叙事页序模板（按角色 + 明暗排好）
 - `references/authoring.md` — 文案密度、中文字号规则
 - `references/pptx-export.md` — Office 档约束、字体策略、导出原语、导出排错
 - `references/checklist.md` — P0–P3 视觉自检清单
-- `references/animations.md` — 演示模式语义动画配方（自动生效，导出不受影响）
+- `references/animations.md` — 演示模式语义动画配方、逐条点亮、氛围层（自动生效，导出不受影响）
 - `references/failures.md` — 实战失败案例库（现象→根因→修法→已固化到），排错时先查这里
 - `references/layouts.md` / `references/themes.md` — legacy 主题的版式与主题目录

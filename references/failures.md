@@ -73,6 +73,13 @@
 - **修法**：宋体改用三个 ~25MB 静态字重（Regular/Bold/Heavy）分别子集，黑体继续走 VF。
 - **已固化到**：`scripts/fetch-fonts.mjs` 顶部注释（为何宋体不用 VF）。
 
+## 11 · PPTX 全屏放映时照片发糊
+
+- **现象**：社区介绍 deck 导出的 PPTX，在 Mac 上全屏放映时照片明显模糊，HTML 版清晰。
+- **根因**：`object-fit: cover` 的照片导出时按单元素截图烘焙，测量页 `deviceScaleFactor: 1`，一张 640×720 的封面图在 PPTX 里只有 640×720 像素，投到 2K 屏上被放大两倍多。当时用项目内的 `pptx_hires.py` 事后替换原图绕过。
+- **修法**：`measureDeck()` 加 `scale` 参数，`export-pptx.mjs` 以 2 倍截图烘焙；几何仍按 CSS px 测量，换算不变。
+- **已固化到**：`scripts/export-pptx.mjs` + `scripts/lib/deck.mjs`；`tests/export.test.mjs` 断言 240×160 的照片槽导出为 480×320 像素。
+
 ## 回流规则
 
 1. 每份**真实 deck 交付后**回到这里新增条目——现象照抄当时看到的样子，别润色成结论。

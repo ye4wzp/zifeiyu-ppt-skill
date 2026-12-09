@@ -72,7 +72,7 @@ ppt-skill/
 │   ├── base.css                 # 所有风格共用底座：默认 token、slide 外壳、元素契约、段内强调、形状原语、运行时 chrome
 │   ├── legacy/                  # 风格库之前的设计层：L01–L24 base.css、themes/、textures/、seed、class 版 enhance.js（systems/ 已随 editorial、swiss 退役）
 │   ├── fonts-src/               # 完整字体源（思源黑 VF/思源宋/JetBrains Mono，gitignore，fetch-fonts 拉取）
-│   ├── runtime.js               # 演示导航 + 深链 #/N + 演讲者控制台（BroadcastChannel 双窗同步）
+│   ├── runtime.js               # 演示导航（横向推屏、Esc 总览、data-step 逐条点亮、--fx 氛围画布、B 静态）+ 深链 #/N + 演讲者控制台（BroadcastChannel 双窗同步）
 │   └── enhance.js               # Web 档语义动画层：data-anim 配方 + data-media 钩子（?flat=1 与导出通道自动跳过）
 ├── styles/<id>/                 # 风格包：style.css（token + 字体 + 全部版式几何）、layouts.md（骨架）、
 │                                # manifest.json（角色登记 + 字体映射）、资产目录、golden/ 金样 deck
@@ -154,7 +154,7 @@ ppt-skill/
 | R1 | error | 每页 `data-layout` 必须在注册表内（L01–L24） |
 | R2 | error | class 白名单：所有元素（含 shape/img 与段内 span）不得使用 base.css 未定义的 class |
 | R3 | error | 溢出：任何元素不得超出 1280×720 画布；文字不得水平溢出自身槽位 |
-| R4 | error | 字号下限：任何文字 ≥16px |
+| R4 | error | 字号下限：读的文字 ≥16px；风格 manifest `metaClasses` 登记的元数据类（页眉、页脚、页码、图注、出处）≥12px |
 | R5 | warn | 密度带：内容包围盒占画布 25%–97%（全幅图页豁免上限） |
 | R6 | error | 行内样式白名单：所有元素只许 `top/left/width/height/font-size/line-height` 参数化数值——裸色值/字体声明无处可写 |
 | R7 | error | 文字容器契约：h1/h2/h3/p 之外的裸文字、段内非 strong/em/span 标签或嵌套，一律拦截 |
@@ -166,11 +166,11 @@ ppt-skill/
 | R13 | error | 媒体/资产契约：视频必带 poster（确定性静止帧）、媒体禁远程 URL、图片必须真实加载（裂图报错）、cover 裁切损失 >45% 预警 |
 | R14 | error/warn | 内容就绪：占位文本（TODO/lorem/待补充…）拦截；讲稿覆盖多数页却有遗漏时预警 |
 | R16 | error | 导出一致性（style 模式）：chevron / pentagon 的 `--tip` 必须等于短边一半；描边四边一致；阴影单层；禁 `transform`（旋转用 `rotate`）；文字槽位不得自带背景 / 描边 / 阴影 / 内边距 |
-| R15 | warn | 节奏：相邻两页同 `data-layout` 逐对预警；连续 ≥7 页处于同一明暗状态（light/dark，按实测页背景相对亮度 0.35 分档）报页码区间。全幅内容图/视频（≥25% 画布，装饰纹理层不计）算 bleed，只打断连续段、自身不成段 |
+| R15 | warn | 节奏：相邻两页同 `data-layout` 逐对预警；连续同一明暗状态（light/dark，按实测页背景相对亮度 0.35 分档）风格库 deck ≥4 页、legacy deck ≥7 页报页码区间。全幅内容图/视频（≥25% 画布，装饰纹理层不计）算 bleed，只打断连续段、自身不成段 |
 
 R3 报错按溢出量分档给修复建议（≤40px 收紧文案 → ≤120px 行内降档 → 更大换版式），降低返工轮次。
 
-R15 把"每 3–5 页一次节奏断点"这条人肉纪律机器化。样张型 deck（`examples/showcase` 一页一版式地陈列全部版式）会因为版式顺序固定而必然触发一条 R15b，属于已知且接受的预警——样张的职责是覆盖版式，不是示范节奏；真实交付 deck 出现 R15 必须改节奏而不是放宽规则。
+R15 把"同明暗最多连续 3 页"这条人肉纪律机器化（legacy 主题按自身设计保留 7 页）。2026-12-09 从 7 页收紧到 4 页时，其余 11 套风格金样中有 10 套共 14 条 R15b 记为欠账（`baselines/r15-debt.json`），CI 只许减少。样张型 deck（`examples/showcase` 一页一版式地陈列全部版式）会因为版式顺序固定而必然触发一条 R15b，属于已知且接受的预警——样张的职责是覆盖版式，不是示范节奏；真实交付 deck 出现 R15 必须改节奏而不是放宽规则。
 
 **产物门 `check-pptx.mjs`**（导出后，exit 1 阻断）：HTML 侧校验器看不到损坏的 .pptx——此门检查 OOXML 包完整性（content types 覆盖、关系目标存在、全部 XML 良构、slide/notes 接线、图表 XML 的已知损坏模式）。`--embed-fonts` 的嵌入结构同样由它守。
 
@@ -223,6 +223,8 @@ PPTX 导出后重新截图与 HTML 逐页比对，字体回退导致的溢出逐
 - **M15 · 风格 C 发布会（P2）**：18 个版式覆盖 12 个核心角色 + matrix / bars / table / gallery / video / audio；近黑底、一页一个重点、大字居中，暖黄每页最多一处，金句用整页黄底；满版照片的渐变压暗用 `data-raster` 单独截图导出，深色圆角卡导出为原生圆角矩形。
 - **M16 · P2 风格收官 + 交互画廊 + 双目录同步（P2 完成）**：一次性交付 P2 剩余三套风格——**D 报刊 · 版面**（`broadsheet`，17 版式，暖报纸双线报头 × 竖分栏线 × 暗红栏目名）、**E 大字报 · 粗野**（`poster`，17 版式，荧光绿/纯黑/米白三色冲撞 × 硬阴影色块）、**F 柔和 · 产品**（`soft`，17 版式，浅灰底白色圆角卡片 × 暖橙强调 × 连线步骤点），全部 0 errors / 0 warnings 并进 CI 与回归基线；`style-gallery.mjs` 升级为带分组筛选、场合搜索、一键复制建稿命令、多页金样灯箱与「同内容跨风格对比」的交互画廊；`sync-skill.mjs` 默认同时同步 `~/.claude/skills` 与 `~/.agents/skills`。
 - **M17 · P3 风格库收官（全 12/12 套 `ready` · 207 版式完成）**：一次性交付 P3 全部四套风格——**I 日式 · 极简**（`zen`，17 版式，和纸大留白 × 思源宋体 Light 纯中文竖排 × 单粒朱砂圆点 × Inter 超细数字）、**J 拼贴 · 手账**（`scrapbook`，17 版式，牛皮纸 × 倾斜拍立得 × 半透明彩色和纸胶带 × 便利贴 × 霞鹜文楷）、**K 新中式 · 东方**（`oriental`，17 版式，宣纸双边书框 × 竖排极粗宋体 × 朱砂方圆印章 × 去饱和影像）、**L 工程制图**（`datum`，17 版式，重做的 DATUM 制图语汇 × 裁切角标 × 三格工程图签栏 × 底部锚定与足量配图）；`fetch-fonts.mjs` 补齐 `SourceHanSerifSC-Light` 与 `LXGWWenKai`（SIL OFL 1.1）；全部 12 套风格 + 2 套 legacy 金样共 14 组进入 CI 与像素回归基线。
+
+- **M18 · 演示舞台 + 杂志风格升级**：runtime.js 补上 §3 预留的 Web 档增强层——横向推屏转场、Esc 缩略图总览、`data-step` 逐条点亮（演讲台按 → 同步推进并显示步骤）、风格以 `--fx` 声明的 WebGL 氛围画布（只在演示模式，按页 token 着色，B 冻结），全部在 `?flat=1` 之外，测量 / 校验 / 导出不受影响；magazine 增加 6 个 `-type` 纯排版版式（cover / section / closing / kpi / process / points，无图时不再填抽象图）与 5 套 `data-palette` 配色（`new-deck.mjs --palette`），页眉页脚等宽字降到 12–13px；R4 改为按 `metaClasses` 分层、R15b 风格库收紧到 4 页（旧金样记欠账）；PPTX 烘焙图改为 2 倍截图（failures.md #11）。风格库 213 个注册版式。
 
 ## 9. 风险与对策
 

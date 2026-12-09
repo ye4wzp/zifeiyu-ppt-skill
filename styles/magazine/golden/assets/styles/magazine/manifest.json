@@ -6,6 +6,14 @@
   "status": "ready",
   "recommend": ["分享", "宣传", "人文"],
   "assets": [],
+  "metaClasses": ["mg-mono"],
+  "palettes": {
+    "lemon": "柠檬暖纸（默认）",
+    "harbor": "海港蓝",
+    "celadon": "青瓷",
+    "pine": "松烟",
+    "ochre": "赭石"
+  },
   "fonts": {
     "web": [
       { "src": "SourceHanSerifSC-Bold.otf", "out": "source-han-serif-sc-bold.woff2" },
@@ -22,21 +30,27 @@
   },
   "layouts": {
     "magazine/cover": { "role": "cover" },
+    "magazine/cover-type": { "role": "cover" },
     "magazine/agenda": { "role": "agenda" },
     "magazine/statement": { "role": "statement" },
     "magazine/section": { "role": "section" },
+    "magazine/section-type": { "role": "section" },
     "magazine/kpi": { "role": "kpi" },
+    "magazine/kpi-type": { "role": "kpi" },
     "magazine/process": { "role": "process" },
+    "magazine/process-type": { "role": "process" },
     "magazine/matrix": { "role": "matrix" },
     "magazine/compare": { "role": "compare" },
     "magazine/image-text": { "role": "image-text" },
     "magazine/image": { "role": "image" },
     "magazine/points": { "role": "points" },
+    "magazine/points-type": { "role": "points" },
     "magazine/bars": { "role": "bars" },
     "magazine/table": { "role": "table" },
     "magazine/timeline": { "role": "timeline" },
     "magazine/gallery": { "role": "gallery" },
     "magazine/closing": { "role": "closing" },
+    "magazine/closing-type": { "role": "closing" },
     "magazine/video": { "role": "video" },
     "magazine/audio": { "role": "audio" }
   }

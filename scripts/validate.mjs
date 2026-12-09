@@ -14,6 +14,7 @@ const index = deckIndex(args.find((a) => !a.startsWith('--')) || '.');
 const style = loadStyle(index);
 const styled = style.mode === 'style';
 
+const META_CLASSES = new Set(styled ? style.manifest.metaClasses || [] : []);
 const REGISTERED = styled
   ? new Set(Object.keys(style.manifest.layouts))
   : new Set(Array.from({ length: 24 }, (_, i) => `L${String(i + 1).padStart(2, '0')}`));
@@ -153,8 +154,12 @@ slides.forEach((s, i) => {
     }
 
     if (el.kind !== 'text') continue;
-    // R4 font floor
-    if (el.fontSize < 16) errors.push(`R4 ${at(i, el)}: font-size ${el.fontSize}px below 16px floor`);
+    // R4 font floor: 16px for reading text; classes a style registers as
+    // metaClasses (running heads, captions, labels) may go down to 12px
+    const meta = el.classes?.some((c) => META_CLASSES.has(c));
+    const floor = meta ? 12 : 16;
+    if (el.fontSize < floor)
+      errors.push(`R4 ${at(i, el)}: font-size ${el.fontSize}px below ${floor}px floor${meta ? ' (meta text)' : ''}`);
     // R14 content readiness: placeholder text must never ship
     if (/\b(TODO|TBD|FIXME|lorem|ipsum|xxxx*)\b|待补充|待填写|此处占位|\[insert/i.test(el.text))
       errors.push(`R14 ${at(i, el)}: placeholder text left in deck`);
@@ -266,14 +271,17 @@ slides.forEach((s, i) => {
   states.push(bleed.some((el) => !el.decor) ? 'bleed' : relLum(hex2rgb(s.bg.hex)) < 0.35 ? 'dark' : 'light');
 });
 
-// R15b rhythm (warn): a long stretch in one light/dark state reads flat, so
-// every 3–5 pages wants a break (is-dark / is-accent / full-bleed image).
-// Bleed pages break a run and never form a warnable one themselves.
+// R15b rhythm (warn): a long stretch in one light/dark state reads flat.
+// Style decks break it at least every 3 pages (is-dark / is-accent /
+// full-bleed image); legacy themes were designed around one dark page per
+// 3–5 and keep the looser 7-page run. Bleed pages break a run and never
+// form a warnable one themselves.
+const RUN = styled ? 4 : 7;
 for (let a = 0; a < states.length; a++) {
   let b = a;
   while (states[a] !== 'bleed' && states[b] === states[a]) b++;
-  if (b - a >= 7)
-    warns.push(`R15 slides ${a + 1}–${b}: ${b - a} consecutive ${states[a]} pages — insert a rhythm break every 3–5 pages`);
+  if (b - a >= RUN)
+    warns.push(`R15 slides ${a + 1}–${b}: ${b - a} consecutive ${states[a]} pages — break the run with a dark/light or full-bleed page at least every ${RUN - 1} pages`);
   a = Math.max(a, b - 1);
 }
 

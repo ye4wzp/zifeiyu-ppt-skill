@@ -1,4 +1,4 @@
-// Usage: node scripts/new-deck.mjs <deck-dir> --style <id>
+// Usage: node scripts/new-deck.mjs <deck-dir> --style <id> [--palette <id>]
 //        node scripts/new-deck.mjs <deck-dir> --theme paper|graphite|forest   (legacy)
 //        node scripts/new-deck.mjs <deck-dir> --refresh
 // Scaffolds a self-contained deck: seed + shared runtime + the chosen style
@@ -17,8 +17,8 @@ const opt = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : null;
 };
-const dir = args.find((a, i) => !a.startsWith('--') && !['--style', '--theme'].includes(args[i - 1]));
-const usage = 'usage: node scripts/new-deck.mjs <deck-dir> --style <id> | --theme <legacy-theme> | --refresh';
+const dir = args.find((a, i) => !a.startsWith('--') && !['--style', '--theme', '--palette'].includes(args[i - 1]));
+const usage = 'usage: node scripts/new-deck.mjs <deck-dir> --style <id> [--palette <id>] | --theme <legacy-theme> | --refresh';
 if (!dir) {
   console.error(usage);
   process.exit(2);
@@ -77,11 +77,20 @@ if (id) {
     console.error(`unknown style "${id}": no styles/${id}/manifest.json`);
     process.exit(2);
   }
+  // palettes are token sets inside the style sheet, picked by <html data-palette>
+  const palette = opt('--palette');
+  const palettes = JSON.parse(readFileSync(join(root, 'styles', id, 'manifest.json'), 'utf8')).palettes || {};
+  if (palette && !palettes[palette]) {
+    console.error(`unknown palette "${palette}" for style "${id}"; available: ${Object.keys(palettes).join(', ') || '(none)'}`);
+    process.exit(2);
+  }
   copyRuntime();
   copyStyle(id);
-  writeFileSync(index, readFileSync(join(root, 'templates/seed.html'), 'utf8').replaceAll('__STYLE__', id));
+  let seed = readFileSync(join(root, 'templates/seed.html'), 'utf8').replaceAll('__STYLE__', id);
+  if (palette) seed = seed.replace('<html lang="zh-CN">', `<html lang="zh-CN" data-palette="${palette}">`);
+  writeFileSync(index, seed);
   console.log(`deck ready: ${index}`);
-  console.log(`style: ${id}`);
+  console.log(`style: ${id}${palette ? ` · palette: ${palette}` : ''}`);
   console.log(`next: replace <title>, then copy skeletons from styles/${id}/layouts.md into <!-- SLIDES_HERE -->`);
 } else {
   const themeHref = `assets/themes/${theme}.css`;

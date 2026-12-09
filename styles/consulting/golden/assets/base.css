@@ -74,12 +74,21 @@ body { background: #26262a; }
    full-screen on 16:10 laptop displays. */
 body.present { overflow: hidden; background: var(--bg); }
 body.present .slide { display: none; position: fixed; left: 50%; top: 50%; margin: 0; transform-origin: 0 0; }
-body.present .slide.is-active { display: block; }
+body.present .slide.is-active, body.present .slide.is-leaving { display: block; }
 .deck-hud {
   position: fixed; right: 16px; bottom: 12px; z-index: 10;
   font: 13px/1 var(--font-num); color: #9a9aa2;
   background: rgba(20, 20, 24, 0.55); padding: 6px 10px; border-radius: 4px;
+  transition: opacity 0.4s;
 }
+.deck-hud.is-idle { opacity: 0; }
+/* atmosphere canvas: runtime prepends it to the active --fx slide, under every element */
+.deck-fx { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+/* overview (Esc): thumbnails laid out by runtime.js */
+body.present.overview { overflow: auto; background: #1b1b1f; }
+body.present.overview .slide { display: block; position: absolute; cursor: pointer; outline: 1px solid rgba(255, 255, 255, 0.08); }
+body.present.overview .slide.is-active { outline: 6px solid #f0efea; }
+body.present.overview .deck-hud { display: none; }
 
 /* speaker notes: presenter console only, never rendered or exported */
 .slide .notes { display: none; }
